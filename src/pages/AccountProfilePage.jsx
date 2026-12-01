@@ -8,7 +8,7 @@ import useFlash from "../hooks/useFlash";
 import { selectCurrentUser, updateUser } from "../redux/slices/registerSlice";
 import { isValidEmail, isValidName, isValidNik, isValidPhone } from "../utils/validators";
 
-const MAX_PHOTO_SIZE = 300000;
+const MAX_PHOTO_SIZE = 1024 * 1024;
 
 export default function AccountProfilePage() {
     const dispatch = useDispatch();
@@ -30,7 +30,7 @@ export default function AccountProfilePage() {
     function handlePhoto(e) {
         const file = e.target.files[0];
         if (!file) return;
-        if (file.size > MAX_PHOTO_SIZE) return setError("Photo must be smaller than 300 KB.");
+        if (file.size > MAX_PHOTO_SIZE) return setError("Photo must be smaller than 1 MB.");
 
         const reader = new FileReader();
         reader.onload = () => {
