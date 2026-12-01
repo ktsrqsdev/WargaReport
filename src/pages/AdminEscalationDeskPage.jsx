@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { Link } from "react-router";
+import { Link, useNavigate } from "react-router";
 import EvidenceCard from "../components/EvidenceCard";
 import { ErrorText } from "../components/Field";
 import { Icon } from "../components/Icons";
@@ -59,7 +59,7 @@ export default function AdminEscalationDeskPage() {
     const { showToast } = useToast();
     const admin = useSelector(state => state.admin);
     const reports = useSelector(state => state.reports);
-
+    const navigate = useNavigate();
     const [search, setSearch] = useState("");
     const [selected, setSelected] = useState(null);
     const [evidenceOpen, setEvidenceOpen] = useState(false);
@@ -78,7 +78,8 @@ export default function AdminEscalationDeskPage() {
 
     const keyword = search.trim().toLowerCase();
     const visibleItems = pendingItems.filter(row => {
-        const text = `${row.id} ${row.title} ${row.category} ${row.agency} ${row.location ?? ""} ${row.district ?? ""}`.toLowerCase();
+        const text =
+            `${row.id} ${row.title} ${row.category} ${row.agency} ${row.location ?? ""} ${row.district ?? ""}`.toLowerCase();
         return text.includes(keyword);
     });
 
@@ -233,12 +234,14 @@ export default function AdminEscalationDeskPage() {
                         Verification &amp; Agency Routing
                     </p>
                     <p className="mt-1 text-xs leading-relaxed text-(--disabled)">
-                        {pendingItems.length} {pendingItems.length === 1 ? "report" : "reports"} awaiting evidence review and agency routing.
+                        {pendingItems.length} {pendingItems.length === 1 ? "report" : "reports"} awaiting evidence
+                        review and agency routing.
                         {oldestPending ? ` Oldest submitted ${oldestPending.submitted}.` : ""}
                     </p>
                 </div>
                 <button
                     type="button"
+                    onClick={() => navigate("/admin/officers")}
                     className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-(--bd-primary) bg-(--bg-secondary) px-4 py-2 text-xs font-semibold text-(--dark) transition hover:border-(--green) hover:bg-(--bg-primary)">
                     <Icon.Shield stroke="currentColor" />
                     Open officer queue
@@ -262,7 +265,9 @@ export default function AdminEscalationDeskPage() {
                 </p>
             )}
             {(admin.error || reports.error) && (
-                <p role="alert" className="mt-4 rounded-xl border border-(--txt-alert) bg-(--bg-alert) px-4 py-3 text-xs text-(--txt-alert)">
+                <p
+                    role="alert"
+                    className="mt-4 rounded-xl border border-(--txt-alert) bg-(--bg-alert) px-4 py-3 text-xs text-(--txt-alert)">
                     {admin.error || reports.error}
                 </p>
             )}
@@ -284,8 +289,12 @@ export default function AdminEscalationDeskPage() {
                             return (
                                 <tr key={row.id} className="align-middle transition hover:bg-(--bg-primary)/30">
                                     <td className="px-5 py-4">
-                                        <p className="text-[13px] font-semibold leading-snug text-(--dark)">{row.title}</p>
-                                        <p className="mt-0.5 font-(family-name:--font-pm) text-[11px] text-(--disabled2)">{row.id}</p>
+                                        <p className="text-[13px] font-semibold leading-snug text-(--dark)">
+                                            {row.title}
+                                        </p>
+                                        <p className="mt-0.5 font-(family-name:--font-pm) text-[11px] text-(--disabled2)">
+                                            {row.id}
+                                        </p>
                                     </td>
                                     <td className="px-5 py-4">
                                         <p className="text-xs font-medium text-(--dark)">{row.category}</p>
@@ -353,10 +362,16 @@ export default function AdminEscalationDeskPage() {
                         <form onSubmit={handleVerify} noValidate className="flex min-h-0 flex-1 flex-col">
                             <div className="flex-1 space-y-4 overflow-y-auto px-6 py-5">
                                 <div className="rounded-2xl border border-(--bd-secondary) bg-(--bg-primary)/60 p-4.5">
-                                    <p className="font-(family-name:--font-pm) text-[11px] font-medium text-(--success)">{selected.id}</p>
-                                    <h3 className="mt-1.5 text-[15px] font-semibold leading-snug text-(--dark)">{selected.title}</h3>
+                                    <p className="font-(family-name:--font-pm) text-[11px] font-medium text-(--success)">
+                                        {selected.id}
+                                    </p>
+                                    <h3 className="mt-1.5 text-[15px] font-semibold leading-snug text-(--dark)">
+                                        {selected.title}
+                                    </h3>
                                     {selected.detail && (
-                                        <p className="mt-2 text-xs leading-relaxed text-(--disabled)">{selected.detail}</p>
+                                        <p className="mt-2 text-xs leading-relaxed text-(--disabled)">
+                                            {selected.detail}
+                                        </p>
                                     )}
                                     {(selected.location || selected.district) && (
                                         <p className="mt-3 font-(family-name:--font-pm) text-[11px] leading-relaxed text-(--disabled2)">
@@ -368,7 +383,8 @@ export default function AdminEscalationDeskPage() {
                                         Reported by {reporterLabel}
                                     </p>
                                     <p className="mt-1 font-(family-name:--font-pm) text-[11px] text-(--disabled2)">
-                                        {evidenceList.length} evidence {evidenceList.length === 1 ? "file" : "files"} · submitted {selected.submitted}
+                                        {evidenceList.length} evidence {evidenceList.length === 1 ? "file" : "files"} ·
+                                        submitted {selected.submitted}
                                     </p>
                                     <Link
                                         to={`/reports/${selected.id}`}
@@ -393,11 +409,17 @@ export default function AdminEscalationDeskPage() {
                                             {evidenceList.length > 0 ? (
                                                 <div className="grid gap-2.5 sm:grid-cols-2">
                                                     {evidenceList.map((item, idx) => (
-                                                        <EvidenceCard key={`${item.name}-${idx}`} item={item} ratio="aspect-4/3" />
+                                                        <EvidenceCard
+                                                            key={`${item.name}-${idx}`}
+                                                            item={item}
+                                                            ratio="aspect-4/3"
+                                                        />
                                                     ))}
                                                 </div>
                                             ) : (
-                                                <p className="text-xs text-(--disabled)">No evidence files attached to this report.</p>
+                                                <p className="text-xs text-(--disabled)">
+                                                    No evidence files attached to this report.
+                                                </p>
                                             )}
                                         </div>
                                     )}
