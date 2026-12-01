@@ -5,6 +5,10 @@ import AdminRoute from "./components/AdminRoute";
 import AdminLayout from "./components/AdminLayout";
 import AdminEscalationDeskPage from "./pages/AdminEscalationDeskPage";
 import AdminSlaBenchmarkPage from "./pages/AdminSlaBenchmarkPage";
+import AdminCategoriesPage from "./pages/AdminCategoriesPage";
+import AdminAgenciesPage from "./pages/AdminAgenciesPage";
+import AdminOfficerAccountsPage from "./pages/AdminOfficerAccountsPage";
+import AdminModerationPage from "./pages/AdminModerationPage";
 import AccountLayout from "./components/AccountLayout";
 import AccountComplaintPage from "./pages/AccountComplaintPage";
 import AccountNotificationPage from "./pages/AccountNotificationPage";
@@ -14,6 +18,7 @@ import AccountSecurityPage from "./pages/AccountSecurityPage";
 import HelpPage from "./pages/HelpPage";
 import HomePage from "./pages/HomePage";
 import LiveFeedPage from "./pages/LiveFeedPage";
+import NotFoundPage from "./pages/NotFoundPage";
 import NotificationPage from "./pages/NotificationPage";
 import ReportDetailPage from "./pages/ReportDetailPage";
 import ReportLocationPage from "./pages/ReportLocationPage";
@@ -40,6 +45,10 @@ export default function App() {
                         <Route path="/admin" element={<Navigate to="/admin/escalation" replace />} />
                         <Route path="/admin/escalation" element={<AdminEscalationDeskPage />} />
                         <Route path="/admin/sla" element={<AdminSlaBenchmarkPage />} />
+                        <Route path="/admin/categories" element={<AdminCategoriesPage />} />
+                        <Route path="/admin/agencies" element={<AdminAgenciesPage />} />
+                        <Route path="/admin/officers" element={<AdminOfficerAccountsPage />} />
+                        <Route path="/admin/moderation" element={<AdminModerationPage />} />
                     </Route>
                 </Route>
 
@@ -60,7 +69,7 @@ export default function App() {
                     </Route>
                 </Route>
 
-                <Route path="*" element={<Navigate to="/" replace />} />
+                <Route path="*" element={<NotFoundPage />} />
             </Route>
         </Routes>
     );
