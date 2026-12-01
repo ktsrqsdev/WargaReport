@@ -7,10 +7,10 @@ import { fetchReports } from "../redux/slices/reportsSlice";
 const TABS = [
     { label: "Escalation Desk", path: "/admin/escalation" },
     { label: "SLA Benchmarks", path: "/admin/sla" },
-    { label: "Categories", path: "/" },
-    { label: "Agencies", path: "/" },
-    { label: "Officer Accounts", path: "/" },
-    { label: "Moderation", path: "/" },
+    { label: "Categories", path: "/admin/categories" },
+    { label: "Agencies", path: "/admin/agencies" },
+    { label: "Officer Accounts", path: "/admin/officers" },
+    { label: "Moderation", path: "/admin/moderation" },
 ];
 
 export default function AdminLayout() {
