@@ -22,6 +22,8 @@ const initialData = {
 
     escalation: [],
 
+    moderation: { piiRedaction: true, mediaScan: true, falseReportThreshold: 3, strictPatterns: 14 },
+
     slaBenchmarks: [
         { domain: "Roads & Transit", agency: "Dinas Bina Marga DKI Jakarta", target: 48, escalation: 12 },
         { domain: "Water & Sewage", agency: "Perumda PAM JAYA", target: 24, escalation: 6 },
@@ -31,6 +33,11 @@ const initialData = {
         { domain: "Noise & Disturbance", agency: "Satpol PP Provinsi DKI Jakarta", target: 48, escalation: 12 },
         { domain: "Building & Zoning", agency: "Dinas Cipta Karya, Tata Ruang & Pertanahan", target: 72, escalation: 18 },
     ],
+
+    officers: [
+        { id: 1, name: "Hendra Kurniawan", email: "hendra.k@pamjaya.co.id", agency: "Perumda PAM JAYA (Clean Drinking Water)", badge: "PAM-JKT-03", phone: "+62 81-8820-100", status: "Active" },
+        { id: 2, name: "Raka Wijaya", email: "raka.wijaya@binamarga.jakarta.go.id", agency: "Dinas Bina Marga DKI Jakarta (Roads & Sidewalks)", badge: "DBM-JKT-104", phone: "+62 811-3401-992", status: "Active" },
+    ],
 };
 
 export const fetchAdminData = createAsyncThunk("admin/fetchData", async (_, { getState }) => {
@@ -39,6 +46,8 @@ export const fetchAdminData = createAsyncThunk("admin/fetchData", async (_, { ge
     return {
         categories: current.categories,
         agencies: current.agencies,
+        officers: current.officers,
+        moderation: current.moderation,
         escalation: current.escalation,
         slaBenchmarks: current.slaBenchmarks,
     };
@@ -54,6 +63,45 @@ const adminSlice = createSlice({
                 ? state.escalation.map(row => row.id === action.payload.id ? { ...row, ...action.payload } : row)
                 : [action.payload, ...state.escalation];
         },
+        saveCategory(state, action) {
+            const item = action.payload;
+            const index = state.categories.findIndex(row => row.id === item.id);
+            const oldName = index >= 0 ? state.categories[index].name : null;
+
+            if (index < 0) {
+                state.categories = [...state.categories, { ...item, id: state.categories.length + 1 }];
+            } else {
+                state.categories = state.categories.map(row => (row.id === item.id ? { ...row, ...item } : row));
+            }
+
+            const escalationHours = Math.max(1, Math.round(Number(item.sla) / 4));
+            const slaIndex = state.slaBenchmarks.findIndex(row => row.domain === (oldName || item.name));
+            const nextSlaRow = {
+                domain: item.name,
+                agency: item.agency,
+                target: Number(item.sla),
+                escalation: escalationHours,
+            };
+            if (slaIndex < 0) {
+                state.slaBenchmarks.push(nextSlaRow);
+            } else {
+                state.slaBenchmarks[slaIndex] = { ...state.slaBenchmarks[slaIndex], ...nextSlaRow };
+            }
+        },
+        saveAgency(state, action) {
+            const item = action.payload;
+            const index = state.agencies.findIndex(row => row.id === item.id);
+            state.agencies =
+                index < 0
+                    ? [...state.agencies, { ...item, id: state.agencies.length + 1, status: "Active", openCases: 0 }]
+                    : state.agencies.map(row => (row.id === item.id ? { ...row, ...item } : row));
+        },
+        addOfficer(state, action) {
+            state.officers = [
+                ...state.officers,
+                { ...action.payload, id: state.officers.length + 1, status: "Active" },
+            ];
+        },
     },
     extraReducers: builder => builder
         .addCase(fetchAdminData.pending, state => { state.loading = true; state.error = null; })
@@ -61,5 +109,5 @@ const adminSlice = createSlice({
         .addCase(fetchAdminData.rejected, (state, action) => { state.loading = false; state.error = action.error.message || "Gagal memuat admin data."; }),
 });
 
-export const { updateEscalation } = adminSlice.actions;
+export const { updateEscalation, saveCategory, saveAgency, addOfficer } = adminSlice.actions;
 export default adminSlice.reducer;
